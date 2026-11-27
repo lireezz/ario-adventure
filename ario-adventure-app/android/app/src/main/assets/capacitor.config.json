@@ -1,0 +1,17 @@
+{
+	"appId": "com.arioadventure.app",
+	"appName": "ماجراجویی آریو",
+	"webDir": "www",
+	"backgroundColor": "#aee3f5",
+	"android": {
+		"backgroundColor": "#aee3f5",
+		"allowMixedContent": false
+	},
+	"plugins": {
+		"SystemBars": {
+			"hidden": true,
+			"insetsHandling": "css",
+			"initialViewportFitValueHint": "cover"
+		}
+	}
+}

@@ -1,0 +1,26 @@
+{
+  "name": "ario-adventure",
+  "version": "1.0.0",
+  "description": "Ario's Adventure - educational kids game (Capacitor Android app)",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "assets": "capacitor-assets generate --android",
+    "build:apk": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "@fontsource-variable/fredoka": "^5.3.0",
+    "@fontsource-variable/vazirmatn": "^5.3.0"
+  },
+  "private": true
+}

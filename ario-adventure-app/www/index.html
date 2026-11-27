@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#aee3f5">
+<title>ماجراجویی آریو</title>
+<style>
+/* Layout concept: one rounded paper card centered over a cartoon forest; big touch buttons; Ario on every screen. */
+
+/* Fonts are bundled with the app so it works fully offline. */
+@font-face { font-family: "Vazirmatn"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("fonts/vazirmatn-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EEFF; }
+@font-face { font-family: "Vazirmatn"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("fonts/vazirmatn-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url("fonts/fredoka-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --sky-top: #aee3f5;
+  --sky-bottom: #e3f6e8;
+  --leaf: #4fb36f;
+  --leaf-deep: #2f8a56;
+  --sun: #ffc93c;
+  --sun-deep: #e6a800;
+  --orange: #ff8a3d;
+  --orange-deep: #d96a1c;
+  --ink: #24433b;
+  --ink-soft: #4d6b62;
+  --paper: #fffdf4;
+  --hint-bg: #fff0cf;
+  --ok-bg: #d9f5e1;
+  --card-orange: #ffc58a;
+  --card-orange-deep: #e69a4f;
+  --card-blue: #9fd9f6;
+  --card-blue-deep: #5fb4e0;
+  --card-green: #a6e5b4;
+  --card-green-deep: #5fbf79;
+  --font-fa: "Vazirmatn", "Tahoma", system-ui, sans-serif;
+  --font-en: "Fredoka", "Vazirmatn", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { min-height: 100%; }
+html { background: var(--sky-top); overscroll-behavior: none; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
+  color: var(--ink);
+  font-family: var(--font-en);
+  font-size: 18px;
+  line-height: 1.5;
+  /* Safe areas: env() on new WebViews, Capacitor's --safe-area-inset-* variables on older ones. */
+  padding-left: max(16px, env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  padding-top: calc(16px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
+  padding-bottom: calc(140px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  position: relative;
+  overflow-x: hidden;
+  /* app feel: no accidental text selection, long-press menu or double-tap zoom */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+body[data-lang="fa"] { font-family: var(--font-fa); }
+
+/* decorative forest */
+.scenery { position: fixed; left: 0; right: 0; bottom: 0; height: 170px; pointer-events: none; z-index: 0; }
+.scenery svg { width: 100%; height: 100%; display: block; }
+.cloud { position: fixed; top: 8%; width: 110px; height: 36px; background: #fff; border-radius: 40px; opacity: .85; z-index: 0; animation: drift 40s linear infinite alternate; }
+.cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.cloud::before { width: 46px; height: 46px; top: -22px; left: 18px; }
+.cloud::after { width: 34px; height: 34px; top: -14px; left: 56px; }
+.cloud.c2 { top: 20%; transform: scale(.7); animation-duration: 55s; animation-direction: alternate-reverse; }
+@keyframes drift { from { left: -10%; } to { left: 80%; } }
+
+.shell { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+.lang-bar { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.lang-btn {
+  font: inherit; font-weight: 700; font-size: 1rem; min-height: 48px; min-width: 104px; padding: 6px 18px;
+  border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.lang-btn[aria-pressed="true"] { background: var(--sun); box-shadow: 0 4px 0 var(--sun-deep); }
+.lang-btn.menu-btn { background: var(--card-green); box-shadow: 0 4px 0 var(--card-green-deep); }
+.lang-btn svg { width: 22px; height: 22px; flex: none; }
+.lang-btn:active { transform: translateY(2px); }
+
+.card {
+  background: var(--paper); border: 4px solid var(--ink); border-radius: 32px;
+  padding: 22px 18px 24px; box-shadow: 0 8px 0 rgba(36,67,59,.22);
+  display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+}
+.card.enter { animation: rise .45s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+
+h1 { margin: 0; font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.15; text-wrap: balance; color: var(--leaf-deep); }
+h2 { margin: 0; font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.25; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+.sub { color: var(--ink-soft); font-size: 1.05rem; }
+.speech {
+  position: relative; background: #fff; border: 3px solid var(--ink); border-radius: 22px; padding: 14px 16px;
+  font-size: 1.15rem; max-width: 100%;
+}
+.speech::before {
+  content: ""; position: absolute; top: -13px; left: 50%; width: 22px; height: 22px; background: #fff;
+  border-left: 3px solid var(--ink); border-top: 3px solid var(--ink); transform: translateX(-50%) rotate(45deg);
+}
+
+.ario { width: min(190px, 52vw); height: auto; animation: bob 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.ario.cheer { animation: hop .7s ease-in-out infinite; }
+.mini-ario { height: 92px; display: flex; align-items: flex-end; justify-content: center; }
+.mini-ario .ario { width: 76px; }
+.menu-ario .ario { width: min(120px, 34vw); }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes hop { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-16px) rotate(3deg); } }
+
+.btn {
+  font: inherit; font-weight: 800; font-size: 1.4rem; color: #fff; min-height: 68px; width: 100%; max-width: 380px;
+  padding: 10px 24px; border: 4px solid var(--ink); border-radius: 26px; cursor: pointer;
+  background: var(--orange); box-shadow: 0 7px 0 var(--orange-deep); transition: transform .08s, box-shadow .08s;
+  text-shadow: 0 2px 0 rgba(36,67,59,.35);
+}
+.btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--orange-deep); }
+.btn.green { background: var(--leaf); box-shadow: 0 7px 0 var(--leaf-deep); }
+.btn.green:active { box-shadow: 0 2px 0 var(--leaf-deep); }
+button:focus-visible { outline: 4px solid #2a7fff; outline-offset: 3px; }
+
+/* menu */
+.menu-grid { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.mode-card {
+  font: inherit; color: var(--ink); width: 100%; min-height: 104px; padding: 12px 16px; cursor: pointer;
+  display: flex; align-items: center; gap: 16px; text-align: start;
+  border: 4px solid var(--ink); border-radius: 28px; transition: transform .08s, box-shadow .08s;
+}
+.mode-card.orange { background: var(--card-orange); box-shadow: 0 7px 0 var(--card-orange-deep); }
+.mode-card.blue { background: var(--card-blue); box-shadow: 0 7px 0 var(--card-blue-deep); }
+.mode-card.green { background: var(--card-green); box-shadow: 0 7px 0 var(--card-green-deep); }
+.mode-card:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(36,67,59,.3); }
+.mode-icon { flex: none; width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); display: grid; place-items: center; }
+.mode-icon svg { width: 56px; height: 56px; }
+.mode-name { display: block; font-weight: 800; font-size: 1.35rem; line-height: 1.25; }
+.mode-sub { display: block; font-size: 1rem; color: var(--ink-soft); }
+
+/* game */
+.hud { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hud-label { font-weight: 700; font-size: 1rem; color: var(--ink-soft); }
+.stars { display: flex; gap: 6px; align-items: center; }
+.star { width: 34px; height: 34px; }
+.star path { fill: #e3e8d9; stroke: #b5bfa8; stroke-width: 2; stroke-linejoin: round; }
+.star.on path { fill: var(--sun); stroke: var(--sun-deep); }
+.star.pop { animation: starpop .7s ease-out; }
+@keyframes starpop { 0% { transform: scale(1); } 35% { transform: scale(1.9) rotate(20deg); } 100% { transform: scale(1) rotate(0); } }
+.count { font-weight: 800; font-size: 1.2rem; min-width: 3.2em; }
+
+.question {
+  width: 100%; background: #e8f7ff; border: 3px dashed var(--leaf-deep); border-radius: 24px; padding: 18px 10px;
+  font-size: clamp(2.4rem, 12vw, 3.6rem); font-weight: 800; line-height: 1.1; font-family: var(--font-en);
+}
+.question span { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.question.word { font-family: var(--font-fa); font-size: clamp(2.4rem, 12vw, 3.4rem); }
+.shape-stage {
+  width: 100%; background: #e8f7ff; border: 3px dashed var(--leaf-deep); border-radius: 24px; padding: 14px;
+  display: grid; place-items: center;
+}
+.shape-stage svg { width: min(170px, 46vw); height: auto; animation: bob 2.6s ease-in-out infinite; }
+.opts { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.opts.text { grid-template-columns: minmax(0, 1fr); }
+.opt {
+  font: inherit; font-weight: 800; font-size: clamp(2rem, 10vw, 2.8rem); min-height: 92px; color: var(--ink);
+  background: var(--sun); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 0 7px 0 var(--sun-deep); cursor: pointer;
+  transition: transform .08s, box-shadow .08s; padding: 6px 10px;
+}
+.opts.text .opt { font-size: clamp(1.5rem, 7vw, 1.9rem); min-height: 72px; font-family: var(--font-en); }
+body[data-lang="fa"] .opts.text .opt.fa-label { font-family: var(--font-fa); }
+.opt:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 2px 0 var(--sun-deep); }
+.opt.right { background: var(--leaf); color: #fff; box-shadow: 0 7px 0 var(--leaf-deep); }
+.opt.right.anim { animation: starpop .6s ease-out; }
+.opt.wrong { background: #ececdf; color: #6f786c; box-shadow: none; transform: translateY(5px); }
+.opt.wrong.anim { animation: shake .4s; }
+.opt:disabled { cursor: default; }
+@keyframes shake { 0%,100% { translate: 0; } 25% { translate: -8px; } 75% { translate: 8px; } }
+
+.feedback { width: 100%; min-height: 76px; border-radius: 20px; padding: 12px 14px; font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.feedback.hint { background: var(--hint-bg); border: 3px solid var(--sun-deep); animation: rise .3s both; }
+.feedback.ok { background: var(--ok-bg); border: 3px solid var(--leaf-deep); animation: rise .3s both; }
+.feedback.idle { color: var(--ink-soft); font-weight: 500; }
+.feedback svg { width: 38px; height: 38px; flex: none; }
+.feedback b { display: block; font-weight: 800; }
+
+.chest { width: min(240px, 64vw); height: auto; }
+.final-row { display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 100%; }
+.final-row .ario { width: min(150px, 40vw); }
+.big-stars { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.big-stars .star { width: 40px; height: 40px; }
+.big-stars .star.on { animation: starpop .7s ease-out both; }
+.end-actions { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: fall 1.6s ease-in forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: .9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .cloud { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="cloud"></div><div class="cloud c2"></div>
+<div class="scenery" aria-hidden="true">
+  <svg viewBox="0 0 800 170" preserveAspectRatio="none">
+    <path d="M0 110 Q120 40 260 100 T520 90 T800 80 L800 170 L0 170Z" fill="#7cc98d"/>
+    <path d="M0 140 Q180 90 360 135 T800 120 L800 170 L0 170Z" fill="#4fb36f"/>
+    <g>
+      <rect x="60" y="92" width="14" height="40" fill="#8a5a33"/><circle cx="67" cy="82" r="28" fill="#2f8a56"/><circle cx="50" cy="98" r="18" fill="#2f8a56"/>
+      <rect x="690" y="86" width="14" height="46" fill="#8a5a33"/><circle cx="697" cy="74" r="32" fill="#2f8a56"/><circle cx="716" cy="96" r="18" fill="#2f8a56"/>
+      <rect x="590" y="112" width="10" height="26" fill="#8a5a33"/><circle cx="595" cy="106" r="20" fill="#3a9c63"/>
+      <rect x="180" y="116" width="10" height="24" fill="#8a5a33"/><circle cx="185" cy="108" r="19" fill="#3a9c63"/>
+    </g>
+  </svg>
+</div>
+
+<main class="shell" id="app"></main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+/* ---------- Content ---------- */
+var TEXT = {
+  fa: {
+    title: "ماجراجویی آریو",
+    tagline: "به جنگل جادویی بیا و گنج پنهان را پیدا کن!",
+    start: "شروع بازی",
+    storyTitle: "سلام دوست من!",
+    story: "من آریو هستم! امروز وارد جنگل جادویی شده‌ام تا گنج پنهانش را پیدا کنم. برای باز کردن در گنج باید چند بازی را با هم انجام بدهیم. با من می‌آیی؟",
+    mission: "شروع مأموریت",
+    menuTitle: "چه بازی‌ای کنیم؟",
+    menuSpeech: "یکی از ماجراجویی‌ها را انتخاب کن!",
+    menuBtn: "منوی اصلی",
+    modes: {
+      numbers: { name: "بازی اعداد", sub: "جمع و تفریق", idle: "جواب درست را انتخاب کن.", end: "آفرین! گنج اعداد را پیدا کردیم!" },
+      shapes:  { name: "بازی اشکال", sub: "اسم شکل‌ها را بدان", idle: "اسم این شکل چیست؟", end: "آفرین! تو شکل‌ها را خوب می‌شناسی!" },
+      words:   { name: "یادگیری انگلیسی", sub: "۲۰ کلمه‌ی اول", idle: "معنی انگلیسی این کلمه را انتخاب کن.", end: "آفرین! چند کلمه‌ی انگلیسی یاد گرفتی!" }
+    },
+    stars: "ستاره‌ها",
+    questionOf: function (n, t) { return "سؤال " + n + " از " + t; },
+    next: "سؤال بعدی",
+    finish: "رسیدن به گنج",
+    again: "بازی دوباره",
+    endStars: function (n) { return "تو " + n + " ستاره گرفتی!"; },
+    endMsg: "تو یک ستاره‌ی درخشانی!",
+    praise: ["آفرین! درسته!", "عالی بود!", "چه باهوشی!", "دمت گرم، درست جواب دادی!", "فوق‌العاده‌ای!"],
+    hintPrefix: "یک راهنمایی: ",
+    shapeIs: function (n) { return "این یک " + n + " است."; },
+    wordHint: function (letter, len) { return "با حرف «" + letter + "» شروع می‌شود و " + len + " حرف دارد."; },
+    langLabel: "زبان"
+  },
+  en: {
+    title: "Ario's Adventure",
+    tagline: "Come into the magic forest and find the hidden treasure!",
+    start: "Start Game",
+    storyTitle: "Hello, my friend!",
+    story: "I'm Ario! Today I walked into the magic forest to find its hidden treasure. To open the treasure door we have to play some games together. Will you come with me?",
+    mission: "Start the Mission",
+    menuTitle: "What shall we play?",
+    menuSpeech: "Pick one of the adventures!",
+    menuBtn: "Main Menu",
+    modes: {
+      numbers: { name: "Number Game", sub: "Add and subtract", idle: "Pick the right answer.", end: "Hooray! We found the number treasure!" },
+      shapes:  { name: "Shape Game", sub: "Learn shape names", idle: "What is this shape called?", end: "Hooray! You know your shapes!" },
+      words:   { name: "Learn English", sub: "20 first words", idle: "Choose the English word for this.", end: "Hooray! You learned new English words!" }
+    },
+    stars: "Stars",
+    questionOf: function (n, t) { return "Question " + n + " of " + t; },
+    next: "Next Question",
+    finish: "Reach the Treasure",
+    again: "Play Again",
+    endStars: function (n) { return "You earned " + n + " stars!"; },
+    endMsg: "You are a shining star!",
+    praise: ["Great job! That's right!", "Awesome!", "You're so smart!", "Well done, correct!", "You're amazing!"],
+    hintPrefix: "Here's a hint: ",
+    shapeIs: function (n) { return "It is a " + n + "."; },
+    wordHint: function (letter, len) { return "It starts with \"" + letter + "\" and has " + len + " letters."; },
+    langLabel: "Language"
+  }
+};
+
+/* Numbers: same five questions as before. */
+var QUESTIONS = [
+  { a: 2,  op: "+", b: 3, answer: 5,  options: [4, 5, 6],
+    hint: { fa: "از ۲ شروع کن و با انگشت‌هایت ۳ تا جلو برو.", en: "Start at 2 and count 3 more on your fingers." } },
+  { a: 4,  op: "+", b: 4, answer: 8,  options: [7, 9, 8],
+    hint: { fa: "دو دسته ۴تایی سیب داری. همه را با هم بشمار!", en: "You have two groups of 4 apples. Count them all together!" } },
+  { a: 9,  op: "−", b: 4, answer: 5, options: [6, 5, 4],
+    hint: { fa: "از ۹ شروع کن و ۴ قدم به عقب بشمار.", en: "Start at 9 and count back 4 steps." } },
+  { a: 6,  op: "+", b: 7, answer: 13, options: [14, 13, 12],
+    hint: { fa: "اول ۶ + ۴ را حساب کن تا ۱۰ شود، بعد بقیه را اضافه کن.", en: "First do 6 + 4 to make 10, then add the rest." } },
+  { a: 15, op: "−", b: 8, answer: 7, options: [9, 6, 7],
+    hint: { fa: "اول ۵ تا کم کن، بعد ۳ تای دیگر کم کن.", en: "Take away 5 first, then take away 3 more." } }
+];
+
+/* Shapes: six shapes, one question each per round. */
+var HEART_D = "M60 106 C20 74 6 52 6 36 C6 20 18 10 32 10 C44 10 54 16 60 26 C66 16 76 10 88 10 C102 10 114 20 114 36 C114 52 100 74 60 106 Z";
+var STAR_PATH = "M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.6l-6 3.3 1.3-6.7-5-4.7 6.8-.8z";
+var SHAPES = {
+  circle:    { name: { fa: "دایره",  en: "Circle" },    hint: { fa: "گرد است و هیچ گوشه‌ای ندارد.", en: "It is round and has no corners." },
+               svg: '<svg viewBox="0 0 120 120" role="img"><circle cx="60" cy="60" r="50" fill="#ff6b6b" stroke="#24433b" stroke-width="5"/></svg>' },
+  square:    { name: { fa: "مربع",   en: "Square" },    hint: { fa: "چهار ضلع دارد و همه‌ی ضلع‌ها هم‌اندازه‌اند.", en: "It has four sides and all the sides are the same length." },
+               svg: '<svg viewBox="0 0 120 120" role="img"><rect x="12" y="12" width="96" height="96" rx="6" fill="#4aa8e8" stroke="#24433b" stroke-width="5"/></svg>' },
+  triangle:  { name: { fa: "مثلث",   en: "Triangle" },  hint: { fa: "سه گوشه و سه ضلع دارد.", en: "It has three corners and three sides." },
+               svg: '<svg viewBox="0 0 120 120" role="img"><polygon points="60,10 112,106 8,106" fill="#4fb36f" stroke="#24433b" stroke-width="5" stroke-linejoin="round"/></svg>' },
+  rectangle: { name: { fa: "مستطیل", en: "Rectangle" }, hint: { fa: "چهار ضلع دارد، ولی دو ضلعش بلندتر از دو ضلع دیگر است.", en: "It has four sides, but two sides are longer than the other two." },
+               svg: '<svg viewBox="0 0 120 120" role="img"><rect x="6" y="28" width="108" height="64" rx="6" fill="#ff8a3d" stroke="#24433b" stroke-width="5"/></svg>' },
+  star:      { name: { fa: "ستاره",  en: "Star" },      hint: { fa: "شب‌ها در آسمان می‌درخشد و نوک‌تیز دارد.", en: "It twinkles in the night sky and has sharp points." },
+               svg: '<svg viewBox="0 0 24 24" role="img"><path d="' + STAR_PATH + '" fill="#ffc93c" stroke="#24433b" stroke-width="0.9" stroke-linejoin="round"/></svg>' },
+  heart:     { name: { fa: "قلب",    en: "Heart" },     hint: { fa: "نشانه‌ی دوست داشتن است.", en: "It is the sign of love." },
+               svg: '<svg viewBox="0 0 120 120" role="img"><path d="' + HEART_D + '" fill="#ff7a9a" stroke="#24433b" stroke-width="5" stroke-linejoin="round"/></svg>' }
+};
+var SHAPE_KEYS = ["circle", "square", "triangle", "rectangle", "star", "heart"];
+
+/* Words: 20 words, 10 random per round. */
+var WORDS = [
+  { fa: "سلام", en: "Hello" }, { fa: "خداحافظ", en: "Goodbye" }, { fa: "آب", en: "Water" }, { fa: "نان", en: "Bread" },
+  { fa: "سیب", en: "Apple" }, { fa: "کتاب", en: "Book" }, { fa: "خانه", en: "House" }, { fa: "گربه", en: "Cat" },
+  { fa: "سگ", en: "Dog" }, { fa: "خورشید", en: "Sun" }, { fa: "ماه", en: "Moon" }, { fa: "توپ", en: "Ball" },
+  { fa: "ماشین", en: "Car" }, { fa: "درخت", en: "Tree" }, { fa: "گل", en: "Flower" }, { fa: "مادر", en: "Mother" },
+  { fa: "پدر", en: "Father" }, { fa: "مدرسه", en: "School" }, { fa: "مداد", en: "Pencil" }, { fa: "دوست", en: "Friend" }
+];
+
+/* ---------- Drawings ---------- */
+function arioSvg(mood) {
+  var cheer = mood === "cheer";
+  var mouth = cheer
+    ? '<path d="M80 118 Q100 148 120 118 Z" fill="#b83a3a" stroke="#24433b" stroke-width="4" stroke-linejoin="round"/>'
+    : '<path d="M82 120 Q100 140 118 120" fill="none" stroke="#24433b" stroke-width="5" stroke-linecap="round"/>';
+  var arms = cheer
+    ? '<path d="M62 165 Q34 140 38 112" stroke="#ffd7b0" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M138 165 Q166 140 162 112" stroke="#ffd7b0" stroke-width="16" stroke-linecap="round" fill="none"/>'
+    : '<path d="M62 170 Q40 180 44 200" stroke="#ffd7b0" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M138 170 Q160 180 156 200" stroke="#ffd7b0" stroke-width="16" stroke-linecap="round" fill="none"/>';
+  return '<svg class="ario' + (cheer ? ' cheer' : '') + '" viewBox="0 0 200 240" role="img" aria-label="Ario">' +
+    '<rect x="72" y="205" width="20" height="28" rx="9" fill="#8a5a33" stroke="#24433b" stroke-width="4"/>' +
+    '<rect x="108" y="205" width="20" height="28" rx="9" fill="#8a5a33" stroke="#24433b" stroke-width="4"/>' +
+    arms +
+    '<path d="M58 165 Q100 150 142 165 L148 212 Q100 226 52 212 Z" fill="#4fb36f" stroke="#24433b" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="62" y="186" width="76" height="9" fill="#ffc93c" stroke="#24433b" stroke-width="3"/>' +
+    '<circle cx="50" cy="108" r="11" fill="#ffd7b0" stroke="#24433b" stroke-width="4"/>' +
+    '<circle cx="150" cy="108" r="11" fill="#ffd7b0" stroke="#24433b" stroke-width="4"/>' +
+    '<circle cx="100" cy="108" r="52" fill="#ffd7b0" stroke="#24433b" stroke-width="4"/>' +
+    '<path d="M44 84 Q100 -6 156 84 Z" fill="#ff8a3d" stroke="#24433b" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="46" y="76" width="108" height="14" rx="7" fill="#ffc93c" stroke="#24433b" stroke-width="4"/>' +
+    '<circle cx="100" cy="30" r="8" fill="#ffc93c" stroke="#24433b" stroke-width="3"/>' +
+    '<circle cx="80" cy="106" r="9" fill="#fff" stroke="#24433b" stroke-width="3"/><circle cx="82" cy="107" r="4.5" fill="#24433b"/>' +
+    '<circle cx="120" cy="106" r="9" fill="#fff" stroke="#24433b" stroke-width="3"/><circle cx="122" cy="107" r="4.5" fill="#24433b"/>' +
+    '<circle cx="66" cy="122" r="7" fill="#ff9aa8" opacity=".75"/><circle cx="134" cy="122" r="7" fill="#ff9aa8" opacity=".75"/>' +
+    mouth + '</svg>';
+}
+
+function chestSvg() {
+  return '<svg class="chest" viewBox="0 0 220 170" role="img" aria-label="Treasure chest">' +
+    '<g fill="#ffc93c" stroke="#e6a800" stroke-width="2"><path d="M110 4l6 14 15 1-11 10 4 15-14-8-14 8 4-15-11-10 15-1z"/>' +
+    '<path d="M40 22l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" transform="scale(.8) translate(10 6)"/>' +
+    '<path d="M180 22l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" transform="scale(.8) translate(40 6)"/></g>' +
+    '<rect x="26" y="84" width="168" height="72" rx="10" fill="#a8693a" stroke="#24433b" stroke-width="5"/>' +
+    '<path d="M26 90 Q26 46 110 46 Q194 46 194 90 Z" fill="#c77d44" stroke="#24433b" stroke-width="5" stroke-linejoin="round"/>' +
+    '<rect x="26" y="84" width="168" height="14" fill="#ffc93c" stroke="#24433b" stroke-width="4"/>' +
+    '<rect x="62" y="52" width="14" height="104" fill="#ffc93c" stroke="#24433b" stroke-width="4"/>' +
+    '<rect x="144" y="52" width="14" height="104" fill="#ffc93c" stroke="#24433b" stroke-width="4"/>' +
+    '<rect x="94" y="80" width="32" height="34" rx="8" fill="#ffd95e" stroke="#24433b" stroke-width="5"/>' +
+    '<circle cx="110" cy="94" r="5" fill="#24433b"/><rect x="108" y="96" width="4" height="12" rx="2" fill="#24433b"/></svg>';
+}
+
+function starSvg(on, pop, delay) {
+  return '<svg class="star' + (on ? ' on' : '') + (pop ? ' pop' : '') + '"' +
+    (delay ? ' style="animation-delay:' + delay + 's"' : '') + ' viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '"/></svg>';
+}
+
+var HOME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="#24433b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V20h13v-9.5" fill="#ffc93c" stroke="#24433b" stroke-width="2.2" stroke-linejoin="round"/><rect x="10" y="14" width="4" height="6" fill="#24433b"/></svg>';
+
+var MODE_ICONS = {
+  numbers: '<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="19" width="24" height="7" rx="3.5" fill="#ff8a3d"/><rect x="14.5" y="10.5" width="7" height="24" rx="3.5" fill="#ff8a3d"/><rect x="26" y="40" width="24" height="7" rx="3.5" fill="#4aa8e8"/><rect x="30" y="14" width="18" height="6" rx="3" fill="#4fb36f"/><rect x="30" y="25" width="18" height="6" rx="3" fill="#4fb36f"/></svg>',
+  shapes: '<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="16" cy="17" r="11" fill="#ff6b6b" stroke="#24433b" stroke-width="2.5"/><rect x="31" y="7" width="19" height="19" rx="3" fill="#4aa8e8" stroke="#24433b" stroke-width="2.5"/><polygon points="28,31 42,52 14,52" fill="#4fb36f" stroke="#24433b" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+  words: '<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 10h40a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H26l-10 10v-10H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#4fb36f" stroke="#24433b" stroke-width="2.5" stroke-linejoin="round"/><text x="28" y="33" text-anchor="middle" font-size="22" font-weight="700" font-family="Fredoka, Trebuchet MS, sans-serif" fill="#fff">ABC</text></svg>'
+};
+var MODE_COLORS = { numbers: "orange", shapes: "blue", words: "green" };
+var MODE_ORDER = ["numbers", "shapes", "words"];
+
+/* ---------- State ---------- */
+var state = { lang: "fa", screen: "start", mode: "numbers", round: [], qi: 0, stars: 0,
+              solved: false, wrongs: [], praise: 0, praiseN: 0, clicked: -1, popStar: false };
+var app = document.getElementById("app");
+
+function t() { return TEXT[state.lang]; }
+function num(n) { return n.toLocaleString(state.lang === "fa" ? "fa-IR" : "en-US"); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function shuffle(a) {
+  var r = a.slice(), i, j, tmp;
+  for (i = r.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); tmp = r[i]; r[i] = r[j]; r[j] = tmp; }
+  return r;
+}
+
+/* ---------- Round builders ---------- */
+function buildNumbers() {
+  return QUESTIONS.map(function (q) {
+    return { type: "num", a: q.a, op: q.op, b: q.b, answer: q.answer, options: q.options.slice(), hint: q.hint };
+  });
+}
+function buildShapes() {
+  return shuffle(SHAPE_KEYS).map(function (k) {
+    var others = shuffle(SHAPE_KEYS.filter(function (x) { return x !== k; })).slice(0, 2);
+    return { type: "shape", shape: k, answer: k, options: shuffle([k].concat(others)) };
+  });
+}
+function buildWords() {
+  var all = WORDS.map(function (w, i) { return i; });
+  return shuffle(all).slice(0, 10).map(function (i) {
+    var others = shuffle(all.filter(function (x) { return x !== i; })).slice(0, 2);
+    return { type: "word", word: i, answer: i, options: shuffle([i].concat(others)) };
+  });
+}
+function buildRound(mode) {
+  return mode === "shapes" ? buildShapes() : mode === "words" ? buildWords() : buildNumbers();
+}
+
+/* ---------- Question helpers ---------- */
+function optLabel(q, v) {
+  if (q.type === "num") return num(v);
+  if (q.type === "shape") return esc(SHAPES[v].name[state.lang]);
+  return '<span dir="ltr">' + esc(WORDS[v].en) + '</span>';
+}
+function hintText(q) {
+  if (q.type === "num") return q.hint[state.lang];
+  if (q.type === "shape") return SHAPES[q.shape].hint[state.lang];
+  var en = WORDS[q.word].en;
+  return t().wordHint(en.charAt(0), num(en.length));
+}
+function extraText(q) {
+  if (q.type === "shape") return esc(t().shapeIs(SHAPES[q.shape].name[state.lang]));
+  if (q.type === "word") return '<bdi>' + esc(WORDS[q.word].fa) + '</bdi> = <bdi dir="ltr">' + esc(WORDS[q.word].en) + '</bdi>';
+  return "";
+}
+function stageHtml(q) {
+  if (q.type === "num") {
+    var eq = num(q.a) + " " + q.op + " " + num(q.b) + " = " + (state.lang === "fa" ? "؟" : "?");
+    return '<div class="question" aria-label="' + esc(eq) + '"><span>' + esc(eq) + '</span></div>';
+  }
+  if (q.type === "shape") return '<div class="shape-stage">' + SHAPES[q.shape].svg + '</div>';
+  return '<div class="question word" dir="rtl" lang="fa">' + esc(WORDS[q.word].fa) + '</div>';
+}
+
+/* ---------- Rendering ---------- */
+function topBar() {
+  var menu = (state.screen === "game" || state.screen === "end")
+    ? '<button class="lang-btn menu-btn" data-act="menu">' + HOME_ICON + '<span>' + esc(t().menuBtn) + '</span></button>' : "";
+  return '<div class="lang-bar" role="group" aria-label="' + esc(t().langLabel) + '">' +
+    '<button class="lang-btn" data-act="lang" data-lang="fa" aria-pressed="' + (state.lang === "fa") + '">فارسی</button>' +
+    '<button class="lang-btn" data-act="lang" data-lang="en" aria-pressed="' + (state.lang === "en") + '">English</button>' +
+    menu + '</div>';
+}
+
+function cardOpen(enter) { return '<div class="card' + (enter ? ' enter' : '') + '">'; }
+
+function renderStart(enter) {
+  return cardOpen(enter) + arioSvg() +
+    '<h1>' + esc(t().title) + '</h1>' +
+    '<p class="sub">' + esc(t().tagline) + '</p>' +
+    '<button class="btn" data-act="toStory">' + esc(t().start) + '</button></div>';
+}
+
+function renderStory(enter) {
+  return cardOpen(enter) + arioSvg() +
+    '<h2>' + esc(t().storyTitle) + '</h2>' +
+    '<div class="speech">' + esc(t().story) + '</div>' +
+    '<button class="btn green" data-act="toMenu">' + esc(t().mission) + '</button></div>';
+}
+
+function renderMenu(enter) {
+  var cards = MODE_ORDER.map(function (m) {
+    var info = t().modes[m];
+    return '<button class="mode-card ' + MODE_COLORS[m] + '" data-act="play" data-mode="' + m + '">' +
+      '<span class="mode-icon">' + MODE_ICONS[m] + '</span>' +
+      '<span><span class="mode-name">' + esc(info.name) + '</span><span class="mode-sub">' + esc(info.sub) + '</span></span></button>';
+  }).join("");
+  return cardOpen(enter) + '<div class="menu-ario">' + arioSvg() + '</div>' +
+    '<h2>' + esc(t().menuTitle) + '</h2>' +
+    '<div class="speech">' + esc(t().menuSpeech) + '</div>' +
+    '<div class="menu-grid">' + cards + '</div></div>';
+}
+
+function renderGame(enter) {
+  return cardOpen(enter) +
+    '<div class="hud" id="hud"></div>' +
+    '<div class="mini-ario" id="miniArio"></div>' +
+    '<div id="stage" style="width:100%"></div>' +
+    '<div class="opts" id="opts"></div>' +
+    '<div class="feedback idle" id="feedback" aria-live="polite"></div>' +
+    '<button class="btn green" id="nextBtn" data-act="next" hidden></button></div>';
+}
+
+function paintGame() {
+  var q = state.round[state.qi];
+  var total = state.round.length;
+  var tx = t();
+
+  document.getElementById("hud").innerHTML =
+    '<span class="hud-label">' + esc(tx.questionOf(num(state.qi + 1), num(total))) + '</span>' +
+    '<span class="stars" role="img" aria-label="' + esc(tx.stars) + ': ' + num(state.stars) + '">' +
+    starSvg(state.stars > 0, state.popStar) +
+    '<span class="count">' + num(state.stars) + ' / ' + num(total) + '</span></span>';
+
+  document.getElementById("miniArio").innerHTML = arioSvg(state.solved ? "cheer" : "");
+  document.getElementById("stage").innerHTML = stageHtml(q);
+
+  var opts = document.getElementById("opts");
+  opts.className = "opts" + (q.type === "num" ? "" : " text");
+  opts.innerHTML = q.options.map(function (v, i) {
+    var cls = "opt", dis = "";
+    var isWrong = state.wrongs.indexOf(i) !== -1;
+    if (state.solved) {
+      dis = " disabled";
+      if (v === q.answer) cls += " right";
+      else if (isWrong) cls += " wrong";
+    } else if (isWrong) {
+      cls += " wrong"; dis = " disabled";
+    }
+    if (i === state.clicked && (cls.indexOf("right") !== -1 || cls.indexOf("wrong") !== -1)) cls += " anim";
+    if (q.type === "shape" && state.lang === "fa") cls += " fa-label";
+    return '<button class="' + cls + '" data-act="answer" data-i="' + i + '"' + dis + '>' + optLabel(q, v) + '</button>';
+  }).join("");
+
+  var fb = document.getElementById("feedback");
+  if (state.solved) {
+    var praise = tx.praise[state.praise % tx.praise.length];
+    var extra = extraText(q);
+    fb.className = "feedback ok";
+    fb.innerHTML = starSvg(true, true) + '<span>' + esc(praise) + (extra ? '<b>' + extra + '</b>' : '') + '</span>';
+  } else if (state.wrongs.length > 0) {
+    fb.className = "feedback hint";
+    fb.innerHTML = '<span>' + esc(tx.hintPrefix + hintText(q)) + '</span>';
+  } else {
+    fb.className = "feedback idle";
+    fb.textContent = tx.modes[state.mode].idle;
+  }
+
+  var next = document.getElementById("nextBtn");
+  next.hidden = !state.solved;
+  next.textContent = state.qi === total - 1 ? tx.finish : tx.next;
+
+  state.clicked = -1;
+  state.popStar = false;
+}
+
+function renderEnd(enter) {
+  var big = "";
+  for (var i = 0; i < state.round.length; i++) big += starSvg(i < state.stars, false, i * 0.08);
+  return cardOpen(enter) +
+    '<h2>' + esc(t().modes[state.mode].end) + '</h2>' +
+    '<div class="final-row">' + arioSvg("cheer") + chestSvg() + '</div>' +
+    '<div class="big-stars" role="img" aria-label="' + esc(t().endStars(num(state.stars))) + '">' + big + '</div>' +
+    '<p style="font-weight:800;font-size:1.3rem">' + esc(t().endStars(num(state.stars))) + '</p>' +
+    '<p class="sub">' + esc(t().endMsg) + '</p>' +
+    '<div class="end-actions">' +
+      '<button class="btn" data-act="again">' + esc(t().again) + '</button>' +
+      '<button class="btn green" data-act="menu">' + esc(t().menuBtn) + '</button></div></div>';
+}
+
+function render(enter) {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "fa" ? "rtl" : "ltr";
+  document.body.setAttribute("data-lang", state.lang);
+  document.title = t().title;
+  var body = state.screen === "start" ? renderStart(enter)
+    : state.screen === "story" ? renderStory(enter)
+    : state.screen === "menu" ? renderMenu(enter)
+    : state.screen === "game" ? renderGame(enter)
+    : renderEnd(enter);
+  app.innerHTML = topBar() + body;
+  if (state.screen === "game") paintGame();
+}
+
+/* ---------- Game actions ---------- */
+function confetti(n) {
+  var box = document.getElementById("confetti");
+  var colors = ["#ffc93c", "#ff8a3d", "#4fb36f", "#4aa8e8", "#ff7a9a"];
+  for (var i = 0; i < n; i++) {
+    var p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = Math.random() * 0.4 + "s";
+    p.style.animationDuration = 1.2 + Math.random() * 0.9 + "s";
+    box.appendChild(p);
+  }
+  setTimeout(function () { box.innerHTML = ""; }, 2800);
+}
+
+function go(screen) {
+  state.screen = screen;
+  render(true);
+  window.scrollTo(0, 0);
+}
+
+function startMode(mode) {
+  state.mode = mode;
+  state.round = buildRound(mode);
+  state.qi = 0; state.stars = 0; state.solved = false; state.wrongs = [];
+  state.praiseN = 0; state.praise = 0; state.clicked = -1; state.popStar = false;
+  go("game");
+}
+
+function answer(i) {
+  if (state.solved) return;
+  var q = state.round[state.qi];
+  if (state.wrongs.indexOf(i) !== -1) return;
+  state.clicked = i;
+  if (q.options[i] === q.answer) {
+    state.solved = true;
+    state.stars++;
+    state.praise = state.praiseN++;
+    state.popStar = true;
+    paintGame();
+    confetti(26);
+  } else {
+    state.wrongs.push(i);
+    paintGame();
+  }
+}
+
+app.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  var act = el.getAttribute("data-act");
+  if (act === "lang") {
+    state.lang = el.getAttribute("data-lang");
+    render(false);
+  } else if (act === "toStory") {
+    go("story");
+  } else if (act === "toMenu" || act === "menu") {
+    go("menu");
+  } else if (act === "play") {
+    startMode(el.getAttribute("data-mode"));
+  } else if (act === "answer") {
+    answer(parseInt(el.getAttribute("data-i"), 10));
+  } else if (act === "next") {
+    if (state.qi < state.round.length - 1) {
+      state.qi++; state.solved = false; state.wrongs = []; state.clicked = -1;
+      go("game");
+    } else {
+      go("end");
+      confetti(40);
+    }
+  } else if (act === "again") {
+    startMode(state.mode);
+  }
+});
+
+/* ---------- Mobile app behaviour ---------- */
+document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+/* Android back button (Capacitor App plugin): game/end -> menu, menu -> story -> start, start -> exit app. */
+(function () {
+  var cap = window.Capacitor;
+  var appPlugin = cap && cap.Plugins && cap.Plugins.App;
+  if (!appPlugin || !appPlugin.addListener) return;
+  appPlugin.addListener("backButton", function () {
+    if (state.screen === "game" || state.screen === "end") go("menu");
+    else if (state.screen === "menu") go("story");
+    else if (state.screen === "story") go("start");
+    else if (appPlugin.exitApp) appPlugin.exitApp();
+  });
+})();
+
+render(true);
+</script>
+</body>
+</html>
